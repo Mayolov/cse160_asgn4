@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ASG4 - Phong Lighting WebGL</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #1a1a2e; color: #eee; font-family: 'Segoe UI', sans-serif; display: flex; overflow: hidden; }
+
+  #controls {
+    min-width: 280px; width: 280px; padding: 12px; background: #16213e;
+    height: 100vh; overflow-y: auto; flex-shrink: 0;
+    display: flex; flex-direction: column; gap: 8px; font-size: 13px;
+  }
+  #controls h2 { font-size: 16px; color: #e94560; margin-bottom: 4px; }
+  #controls h3 {
+    font-size: 13px; color: #0f3460; background: #e94560;
+    padding: 4px 8px; border-radius: 4px; margin-top: 6px;
+  }
+  #controls label { display: block; margin: 2px 0; color: #ccc; }
+  #controls input[type=range] { width: 100%; margin-top: 2px; }
+  #controls input[type=file] { width: 100%; color: #ccc; font-size: 12px; }
+  #controls button {
+    padding: 6px 10px; border: none; border-radius: 4px; cursor: pointer;
+    background: #0f3460; color: #eee; font-size: 12px; margin: 2px 0;
+  }
+  #controls button:hover { background: #e94560; }
+  #controls button.active { background: #e94560; }
+  #glcanvas { flex: 1; display: block; min-width: 0; }
+  .row { display: flex; gap: 4px; flex-wrap: wrap; }
+  .row button { flex: 1; }
+  #info { font-size: 11px; color: #888; margin-top: auto; }
+</style>
+</head>
+<body>
+
+<div id="controls">
+  <h3>Lighting</h3>
+  <div class="row">
+    <button id="btnLighting" class="active" onclick="toggleLighting()">Lighting: ON</button>
+    <button id="btnNormals" onclick="toggleNormals()">Normals: OFF</button>
+  </div>
+
+  <h3>Point Light</h3>
+  <div class="row">
+    <button id="btnPointLight" class="active" onclick="togglePointLight()">Point Light: ON</button>
+    <button id="btnAnimate" class="active" onclick="toggleAnimate()">Animate: ON</button>
+  </div>
+  <label>Light X: <input type="range" id="lightX" min="-15" max="15" step="0.1" value="5" oninput="updateLight()"></label>
+  <label>Light Y: <input type="range" id="lightY" min="0" max="20" step="0.1" value="8" oninput="updateLight()"></label>
+  <label>Light Z: <input type="range" id="lightZ" min="-15" max="15" step="0.1" value="5" oninput="updateLight()"></label>
+  <label>Light R: <input type="range" id="lightR" min="0" max="1" step="0.01" value="1" oninput="updateLightColor()"></label>
+  <label>Light G: <input type="range" id="lightG" min="0" max="1" step="0.01" value="1" oninput="updateLightColor()"></label>
+  <label>Light B: <input type="range" id="lightB" min="0" max="1" step="0.01" value="0.9" oninput="updateLightColor()"></label>
+
+  <h3>Spot Light</h3>
+  <div class="row">
+    <button id="btnSpotLight" class="active" onclick="toggleSpotLight()">Spot Light: ON</button>
+  </div>
+  <label>Spot X: <input type="range" id="spotX" min="-15" max="15" step="0.1" value="0" oninput="updateSpot()"></label>
+  <label>Spot Y: <input type="range" id="spotY" min="0" max="20" step="0.1" value="12" oninput="updateSpot()"></label>
+  <label>Spot Z: <input type="range" id="spotZ" min="-15" max="15" step="0.1" value="0" oninput="updateSpot()"></label>
+  <label>Spot Cutoff: <input type="range" id="spotCutoff" min="5" max="60" step="1" value="25" oninput="updateSpot()"></label>
+
+  <h3>Camera</h3>
+  <label>Angle: <input type="range" id="camAngle" min="0" max="360" step="1" value="45" oninput="updateCamera()"></label>
+  <label>Height: <input type="range" id="camHeight" min="1" max="25" step="0.5" value="10" oninput="updateCamera()"></label>
+  <label>Distance: <input type="range" id="camDist" min="5" max="40" step="0.5" value="20" oninput="updateCamera()"></label>
+
+  <h3>OBJ Model</h3>
+  <label>Scale: <input type="range" id="objScale" min="0.1" max="5" step="0.1" value="1.5" oninput="updateOBJ()"></label>
+  <label>Pos X: <input type="range" id="objX" min="-10" max="10" step="0.1" value="-3" oninput="updateOBJ()"></label>
+  <label>Pos Z: <input type="range" id="objZ" min="-10" max="10" step="0.1" value="-3" oninput="updateOBJ()"></label>
+  <input type="file" id="objFile" accept=".obj" onchange="loadOBJFile(event)">
+
+  <div id="info">
+    <p>WASD/Arrow keys to move camera</p>
+    <p>Mouse drag to rotate</p>
+    <p id="fpsDisplay">FPS: --</p>
+  </div>
+</div>
+
+<canvas id="glcanvas"></canvas>
+
+<!-- Library files (provided by course) -->
+<script src="lib/webgl-utils.js"></script>
+<script src="lib/webgl-debug.js"></script>
+<script src="lib/cuon-utils.js"></script>
+<script src="lib/cuon-matrix.js"></script>
+
+<!-- Application source files -->
+<script src="shaders.js"></script>
+<script src="geometry.js"></script>
+<script src="objloader.js"></script>
+<script src="textures.js"></script>
+<script src="render.js"></script>
+<script src="main.js"></script>
+
+<!-- Entry point -->
+<script>
+  main();
+</script>
+
+</body>
+</html>
